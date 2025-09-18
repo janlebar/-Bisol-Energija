@@ -1,4 +1,4 @@
-# schemas for the database basically types for the database
+# schemas for the database basically types for the database like zod for typescript
 from typing import Optional
 from pydantic import BaseModel
 from datetime import datetime
@@ -43,6 +43,35 @@ class MeterReadingCreate(MeterReadingBase):
 class MeterReadingOut(MeterReadingBase):
 	id: int
 	customer_id: int
+
+	class Config:
+		from_attributes = True
+
+
+# Invoices
+class InvoiceBase(BaseModel):
+	customer_id: int
+	period_start: datetime
+	period_end: datetime
+	# optional override for tax
+	tax_rate: Optional[float] = None
+
+
+class InvoiceCreate(InvoiceBase):
+	pass
+
+
+class InvoiceOut(BaseModel):
+	id: int
+	customer_id: int
+	period_start: datetime
+	period_end: datetime
+	subtotal_eur: float
+	tax_rate: float
+	tax_amount_eur: float
+	total_eur: float
+	created_at: datetime
+	pdf_path: Optional[str] = None
 
 	class Config:
 		from_attributes = True 
