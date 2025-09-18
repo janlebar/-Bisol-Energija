@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}BISOL Energija Test App{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>{% block header %}BISOL Energija Test App{% endblock %}</h1>
+      </header>
+
+      <main>
+        {% block content %}
+        <p>Welcome to the BISOL Energija Test Application</p>
+        {% endblock %}
+      </main>
+
+      <footer>
+        <p>&copy; 2025 BISOL Energija</p>
+      </footer>
+    </div>
+  </body>
+</html>

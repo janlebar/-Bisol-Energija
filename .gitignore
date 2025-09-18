@@ -1,0 +1,17 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Byte-compiled / cached files
+__pycache__/
+*.py[cod]
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+
+# Environment / config files
+.env
+# naloga
+naloga.pdf
