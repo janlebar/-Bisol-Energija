@@ -1,25 +1,28 @@
 from fastapi import FastAPI
 from .database import Base, engine
 from .routers_customers import router as customers_router
+from .routers_readings import router as readings_router
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="Energy Invoice Api",
-    description="Simple tool for invoices",
+    title="Energy Invoice Generator",
+    description="Simple tool for generating invoices for delivered electrical energy",
     version="1.0.0"
 )
 
 # Include API routes
 app.include_router(customers_router)
+app.include_router(readings_router)
 
 @app.get("/")
 def root():
     return {
-        "message": "Energy Invoice API",
+        "message": "Energy Invoice Generator API",
         "docs": "/docs",
         "endpoints": {
-            "customers": "/customers"
+            "customers": "/customers",
+            "readings": "/readings"
         }
     } 
