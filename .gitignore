@@ -15,3 +15,6 @@ build/
 .env
 # naloga
 naloga.pdf
+
+app.db
+test-output/

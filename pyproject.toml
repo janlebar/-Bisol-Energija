@@ -29,6 +29,16 @@ dependencies = [
 dev = ["pytest", "ruff"]
 
 [tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/app",
+    "/data",
+    "/templates",
+    "README.md",
+    "Dockerfile",
+]
 
 [tool.pyright]
 venvPath = "."
