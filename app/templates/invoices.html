@@ -1,0 +1,366 @@
+{% extends "base.html" %} {% block title %}Invoices - BISOL Energija{% endblock
+%} {% block content %}
+<div class="max-w-7xl mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Invoices</h1>
+    <button
+      id="create-invoice-btn"
+      class="bg-black text-white px-4 py-2 rounded-md hover:bg-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+    >
+      Create Invoice
+    </button>
+  </div>
+
+  <!-- Invoice List -->
+  <div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              ID
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Customer
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Period
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Subtotal
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Tax
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Total
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Created
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          {% for invoice in invoices %}
+          <tr>
+            <td
+              class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"
+            >
+              #{{ invoice.id }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ invoice.customer.name if invoice.customer else 'Unknown' }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ invoice.period_start.strftime('%Y-%m-%d') }} to {{
+              invoice.period_end.strftime('%Y-%m-%d') }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ '%.2f' % invoice.subtotal_eur }} €
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ '%.2f' % invoice.tax_amount_eur }} €
+            </td>
+            <td
+              class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"
+            >
+              {{ '%.2f' % invoice.total_eur }} €
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ invoice.created_at.strftime('%Y-%m-%d %H:%M') }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <a
+                href="/invoices/{{ invoice.id }}/html"
+                target="_blank"
+                class="text-blue-600 hover:text-blue-900 mr-3"
+                >View</a
+              >
+              <a
+                href="/invoices/{{ invoice.id }}/pdf"
+                class="text-green-600 hover:text-green-900 mr-3"
+                >PDF</a
+              >
+              <button
+                onclick="deleteInvoice({{ invoice.id }})"
+                class="text-red-600 hover:text-red-900"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if not invoices %}
+  <div class="text-center py-12">
+    <svg
+      class="mx-auto h-12 w-12 text-gray-400"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+      ></path>
+    </svg>
+    <h3 class="mt-2 text-sm font-medium text-gray-900">No invoices</h3>
+    <p class="mt-1 text-sm text-gray-500">
+      Get started by creating a new invoice.
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Create Invoice Modal -->
+<div
+  id="invoice-modal"
+  class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+>
+  <div
+    class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white"
+  >
+    <div class="mt-3">
+      <h3 class="text-lg font-medium text-gray-900 mb-4">Create Invoice</h3>
+      <form id="invoice-form">
+        <div class="mb-4">
+          <label
+            for="invoice-customer"
+            class="block text-sm font-medium text-gray-700 mb-2"
+            >Customer</label
+          >
+          <select
+            id="invoice-customer"
+            name="customer_id"
+            required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Select customer...</option>
+            <!-- Will be populated by JavaScript -->
+          </select>
+        </div>
+
+        <!-- Available Data Info -->
+        <div
+          id="data-info"
+          class="hidden mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md"
+        >
+          <h4 class="text-sm font-medium text-blue-800 mb-2">
+            Available Data Periods:
+          </h4>
+          <div id="data-periods" class="text-sm text-blue-700"></div>
+        </div>
+
+        <div class="mb-4">
+          <label
+            for="invoice-period-start"
+            class="block text-sm font-medium text-gray-700 mb-2"
+            >Period Start</label
+          >
+          <input
+            type="date"
+            id="invoice-period-start"
+            name="period_start"
+            required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div class="mb-4">
+          <label
+            for="invoice-period-end"
+            class="block text-sm font-medium text-gray-700 mb-2"
+            >Period End</label
+          >
+          <input
+            type="date"
+            id="invoice-period-end"
+            name="period_end"
+            required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div class="mb-6">
+          <label
+            for="invoice-tax-rate"
+            class="block text-sm font-medium text-gray-700 mb-2"
+            >Tax Rate (%)</label
+          >
+          <input
+            type="number"
+            id="invoice-tax-rate"
+            name="tax_rate"
+            step="0.01"
+            min="0"
+            max="100"
+            value="22"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div class="flex justify-end space-x-3">
+          <button
+            type="button"
+            onclick="closeInvoiceModal()"
+            class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          >
+            Create
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document
+    .getElementById("create-invoice-btn")
+    .addEventListener("click", async function () {
+      // Load customers for dropdown
+      try {
+        const response = await fetch("/customers/");
+        const customers = await response.json();
+
+        const select = document.getElementById("invoice-customer");
+        select.innerHTML = '<option value="">Select customer...</option>';
+        customers.forEach((customer) => {
+          const option = document.createElement("option");
+          option.value = customer.id;
+          option.textContent = customer.name;
+          select.appendChild(option);
+        });
+
+        document.getElementById("invoice-modal").classList.remove("hidden");
+      } catch (error) {
+        alert("Error loading customers: " + error.message);
+      }
+    });
+
+  // Load available data periods when customer is selected
+  document
+    .getElementById("invoice-customer")
+    .addEventListener("change", async function () {
+      const customerId = this.value;
+      const dataInfo = document.getElementById("data-info");
+      const dataPeriods = document.getElementById("data-periods");
+
+      if (!customerId) {
+        dataInfo.classList.add("hidden");
+        return;
+      }
+
+      try {
+        const response = await fetch(`/readings?customer_id=${customerId}`);
+        const readings = await response.json();
+
+        if (readings.length === 0) {
+          dataPeriods.innerHTML =
+            '<span class="text-red-600">No data available. Please import CSV data first.</span>';
+          dataInfo.classList.remove("hidden");
+          return;
+        }
+
+        // Find date range
+        const dates = readings.map((r) => new Date(r.timestamp)).sort();
+        const startDate = dates[0].toISOString().split("T")[0];
+        const endDate = dates[dates.length - 1].toISOString().split("T")[0];
+
+        dataPeriods.innerHTML = `
+            <div class="text-green-600">✓ Data available from ${startDate} to ${endDate}</div>
+            <div class="text-sm text-gray-600 mt-1">${readings.length} readings found</div>
+        `;
+        dataInfo.classList.remove("hidden");
+
+        // Pre-fill date inputs
+        document.getElementById("invoice-period-start").value = startDate;
+        document.getElementById("invoice-period-end").value = endDate;
+      } catch (error) {
+        dataPeriods.innerHTML =
+          '<span class="text-red-600">Error loading data: ' +
+          error.message +
+          "</span>";
+        dataInfo.classList.remove("hidden");
+      }
+    });
+
+  function deleteInvoice(id) {
+    if (confirm("Are you sure you want to delete this invoice?")) {
+      fetch(`/invoices/${id}`, {
+        method: "DELETE",
+      }).then((response) => {
+        if (response.ok) {
+          location.reload();
+        }
+      });
+    }
+  }
+
+  function closeInvoiceModal() {
+    document.getElementById("invoice-modal").classList.add("hidden");
+  }
+
+  document
+    .getElementById("invoice-form")
+    .addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+
+      // Convert tax rate from percentage to decimal
+      data.tax_rate = parseFloat(data.tax_rate) / 100;
+
+      // Convert dates to ISO format with timezone
+      data.period_start = data.period_start + "T00:00:00+02:00";
+      data.period_end = data.period_end + "T23:59:59+02:00";
+
+      try {
+        const response = await fetch("/invoices/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          location.reload();
+        } else {
+          const error = await response.json();
+          alert("Error: " + error.detail);
+        }
+      } catch (error) {
+        alert("Error: " + error.message);
+      }
+    });
+</script>
+{% endblock %}

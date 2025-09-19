@@ -1,26 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}BISOL Energija Test App{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}" />
-  </head>
-  <body>
-    <div class="container">
-      <header>
-        <h1>{% block header %}BISOL Energija Test App{% endblock %}</h1>
-      </header>
+<html lang="sl" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BISOL Energija - Energy Invoice Generator{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 h-full flex flex-col">
+    <nav class="shadow-lg" style="background-color: rgb(241, 90, 34); color: rgb(255, 255, 255);">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <h1 class="text-xl font-bold">
+                    <span class="text-black">B</span><span class="text-white">ISOL</span> <span class="text-white">Energija</span>
+                </h1>
+                <div class="space-x-4">
+                    <a href="/" class="hover:text-orange-200 transition-colors">Home</a>
+                    <a href="/customers" class="hover:text-orange-200 transition-colors">Customers</a>
+                    <a href="/import" class="hover:text-orange-200 transition-colors">Import Data</a>
+                    <a href="/invoices" class="hover:text-orange-200 transition-colors">Invoices</a>
+                    <a href="/docs" class="hover:text-orange-200 transition-colors">API Docs</a>
+                </div>
+            </div>
+        </div>
+    </nav>
 
-      <main>
-        {% block content %}
-        <p>Welcome to the BISOL Energija Test Application</p>
-        {% endblock %}
-      </main>
+    <main class="max-w-7xl mx-auto py-8 px-4 flex-1">
+        {% block content %}{% endblock %}
+    </main>
 
-      <footer>
-        <p>&copy; 2025 BISOL Energija</p>
-      </footer>
-    </div>
-  </body>
+    <footer class="bg-gray-800 text-white py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2025 BISOL Energija d.o.o. - Energy Invoice Generator</p>
+        </div>
+    </footer>
+</body>
 </html>

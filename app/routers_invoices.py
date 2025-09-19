@@ -102,8 +102,8 @@ def render_invoice_html(request: Request, invoice_id: int, db: Session = Depends
 		raise HTTPException(status_code=404, detail="Customer not found for invoice")
 
 	readings = _get_period_readings(db, invoice.customer_id, invoice.period_start, invoice.period_end)
-	energy_sum = sum(float(r.consumption_kwh) for r in readings)
-	energy_kwh: float = round(float(energy_sum), 3)
+	energy_sum = sum(float(cast(float, r.consumption_kwh)) for r in readings)
+	energy_kwh: float = round(energy_sum, 3)
 	subtotal_eur: float = cast(float, invoice.subtotal_eur)
 	avg_price: float = round((subtotal_eur / energy_kwh) if energy_kwh else 0.0, 5)
 
@@ -145,8 +145,8 @@ def generate_invoice_pdf(invoice_id: int, db: Session = Depends(get_db)):
 		raise HTTPException(status_code=404, detail="Customer not found for invoice")
 
 	readings = _get_period_readings(db, invoice.customer_id, invoice.period_start, invoice.period_end)
-	energy_sum = sum(float(r.consumption_kwh) for r in readings)
-	energy_kwh: float = round(float(energy_sum), 3)
+	energy_sum = sum(float(cast(float, r.consumption_kwh)) for r in readings)
+	energy_kwh: float = round(energy_sum, 3)
 	subtotal_eur: float = cast(float, invoice.subtotal_eur)
 	avg_price: float = round((subtotal_eur / energy_kwh) if energy_kwh else 0.0, 5)
 
