@@ -26,7 +26,7 @@ A FastAPI application for BISOL Energija test.
 
 ```bash
 uvicorn main:app --reload
-```
+```p
 
 ## Docker Compose
 
